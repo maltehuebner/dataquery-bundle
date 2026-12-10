@@ -4,6 +4,7 @@ namespace MalteHuebner\DataQueryBundle\Factory\ValueAssigner;
 
 use Doctrine\Persistence\ManagerRegistry;
 use MalteHuebner\DataQueryBundle\Exception\EntityNotFoundException;
+use MalteHuebner\DataQueryBundle\Exception\InvalidParameterValueException;
 use MalteHuebner\DataQueryBundle\FieldList\ParameterFieldList\ParameterField;
 use MalteHuebner\DataQueryBundle\FieldList\QueryFieldList\QueryField;
 use MalteHuebner\DataQueryBundle\Parameter\ParameterInterface;
@@ -138,7 +139,7 @@ class ValueAssigner implements ValueAssignerInterface
         $stringValue = trim($stringValue);
 
         if (!preg_match('/^-?\d+$/', $stringValue)) {
-            throw new \InvalidArgumentException(sprintf('Parameter "%s" is not a valid integer: "%s"', $parameterName, $stringValue));
+            throw new InvalidParameterValueException($parameterName, $stringValue, 'integer');
         }
 
         return (int)$stringValue;
