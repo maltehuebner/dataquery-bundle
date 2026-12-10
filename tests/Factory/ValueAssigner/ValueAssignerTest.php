@@ -2,6 +2,8 @@
 
 namespace MalteHuebner\DataQueryBundle\Tests\Factory\ValueAssigner;
 
+use MalteHuebner\DataQueryBundle\Exception\InvalidParameterValueException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectRepository;
 use MalteHuebner\DataQueryBundle\Exception\EntityNotFoundException;
@@ -240,6 +242,30 @@ class ValueAssignerTest extends TestCase
         $this->expectExceptionMessage('Parameter "size" is not a valid integer');
 
         $this->valueAssigner->assignParameterPropertyValueFromRequest($list, $parameter, $parameterField);
+    }
+
+    public function testInvalidIntegerIsAClientErrorWithStatus400(): void
+    {
+        $list = new RequestParameterList();
+        $list->add('size', 'abc');
+
+        $parameter = new SizeParameter();
+        $parameter->setEntityFqcn('App\\Entity\\Test');
+
+        $parameterField = new ParameterField();
+        $parameterField
+            ->setMethodName('setSize')
+            ->setParameterName('size')
+            ->setType(ValueType::INT);
+
+        try {
+            $this->valueAssigner->assignParameterPropertyValueFromRequest($list, $parameter, $parameterField);
+            $this->fail('Expected InvalidParameterValueException');
+        } catch (InvalidParameterValueException $exception) {
+            $this->assertInstanceOf(HttpExceptionInterface::class, $exception);
+            $this->assertSame(400, $exception->getStatusCode());
+            $this->assertSame('Parameter "size" is not a valid integer: "abc"', $exception->getMessage());
+        }
     }
 
     public function testConvertToIntThrowsExceptionForFloat(): void
