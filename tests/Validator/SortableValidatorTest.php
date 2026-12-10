@@ -10,6 +10,7 @@ use MalteHuebner\DataQueryBundle\Validator\Constraint\Sortable;
 use MalteHuebner\DataQueryBundle\Validator\SortableValidator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
+use Symfony\Component\Validator\Violation\ConstraintViolationBuilder;
 use Symfony\Component\Validator\Violation\ConstraintViolationBuilderInterface;
 
 class SortableValidatorTest extends TestCase
@@ -24,7 +25,10 @@ class SortableValidatorTest extends TestCase
         $this->entityFieldListFactory = $this->createMock(EntityFieldListFactoryInterface::class);
         $this->validator = new SortableValidator($this->entityFieldListFactory);
 
-        $this->violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
+        // Die konkrete Klasse statt des Interfaces: Seit Symfony 8.2 steht
+        // setParameter() im Interface nur noch als @method, PHPUnit kann es dort
+        // nicht mehr konfigurieren. Die Klasse hat die Methode in allen Versionen.
+        $this->violationBuilder = $this->createMock(ConstraintViolationBuilder::class);
         $this->violationBuilder->method('setParameter')->willReturnSelf();
 
         $this->context = $this->createMock(ExecutionContextInterface::class);
