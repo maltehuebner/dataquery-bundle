@@ -142,6 +142,14 @@ class ValueAssigner implements ValueAssignerInterface
             throw new InvalidParameterValueException($parameterName, $stringValue, 'integer');
         }
 
-        return (int)$stringValue;
+        // Führende Nullen (month=06) sind erlaubt, filter_var() lehnt sie ab. Zahlen
+        // jenseits von PHP_INT_MAX würde (int) dagegen stillschweigend kappen.
+        $value = filter_var(preg_replace('/^(-?)0+(?=\d)/', '$1', $stringValue), FILTER_VALIDATE_INT);
+
+        if (false === $value) {
+            throw new InvalidParameterValueException($parameterName, $stringValue, 'integer');
+        }
+
+        return $value;
     }
 }

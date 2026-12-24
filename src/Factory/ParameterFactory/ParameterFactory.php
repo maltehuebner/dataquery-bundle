@@ -7,6 +7,7 @@ use MalteHuebner\DataQueryBundle\FieldList\ParameterFieldList\ParameterField;
 use MalteHuebner\DataQueryBundle\FieldList\ParameterFieldList\ParameterFieldListFactoryInterface;
 use MalteHuebner\DataQueryBundle\Manager\ParameterManagerInterface;
 use MalteHuebner\DataQueryBundle\Parameter\ParameterInterface;
+use MalteHuebner\DataQueryBundle\Parameter\SizeParameter;
 use MalteHuebner\DataQueryBundle\RequestParameterList\RequestParameterList;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -18,7 +19,8 @@ class ParameterFactory implements ParameterFactoryInterface
         private readonly ParameterManagerInterface $parameterManager,
         private readonly ValueAssignerInterface $valueAssigner,
         private readonly ValidatorInterface $validator,
-        private readonly ParameterFieldListFactoryInterface $parameterFieldListFactory
+        private readonly ParameterFieldListFactoryInterface $parameterFieldListFactory,
+        private readonly int $maxSize = SizeParameter::DEFAULT_MAX_SIZE
     ) {
 
     }
@@ -55,7 +57,11 @@ class ParameterFactory implements ParameterFactoryInterface
         /** @var ParameterInterface $parameter */
         $parameter = new $queryFqcn();
         $parameter->setEntityFqcn($this->entityFqcn);
-        
+
+        if ($parameter instanceof SizeParameter) {
+            $parameter->setMaxSize($this->maxSize);
+        }
+
         /** @var ParameterField $parameterField */
         foreach ($parameterFieldList->getList() as $fieldName => $parameterFields) {
             foreach ($parameterFields as $parameterField) {

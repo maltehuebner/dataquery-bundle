@@ -14,6 +14,10 @@ services:
     MalteHuebner\DataQueryBundle\DataQueryManager\DataQueryManagerInterface:
         class: MalteHuebner\DataQueryBundle\DataQueryManager\DataQueryManager
 
+    MalteHuebner\DataQueryBundle\Factory\ParameterFactory\ParameterFactory:
+        arguments:
+            $maxSize: '%malte_huebner_data_query.max_size%'
+
     MalteHuebner\DataQueryBundle\FinderFactory\FinderFactory:
         arguments:
             - !service_locator

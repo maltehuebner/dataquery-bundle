@@ -268,6 +268,40 @@ class ValueAssignerTest extends TestCase
         }
     }
 
+    public function testConvertToIntRejectsNumbersBeyondTheIntegerRange(): void
+    {
+        $list = new RequestParameterList();
+        $list->add('size', '99999999999999999999');
+
+        $parameterField = new ParameterField();
+        $parameterField
+            ->setMethodName('setSize')
+            ->setParameterName('size')
+            ->setType(ValueType::INT);
+
+        $this->expectException(InvalidParameterValueException::class);
+
+        $this->valueAssigner->assignParameterPropertyValueFromRequest($list, new SizeParameter(), $parameterField);
+    }
+
+    public function testConvertToIntAcceptsLeadingZeros(): void
+    {
+        $list = new RequestParameterList();
+        $list->add('size', '0025');
+
+        $parameter = new SizeParameter();
+
+        $parameterField = new ParameterField();
+        $parameterField
+            ->setMethodName('setSize')
+            ->setParameterName('size')
+            ->setType(ValueType::INT);
+
+        $this->valueAssigner->assignParameterPropertyValueFromRequest($list, $parameter, $parameterField);
+
+        $this->assertSame(25, $parameter->getSize());
+    }
+
     public function testConvertToIntThrowsExceptionForFloat(): void
     {
         $list = new RequestParameterList();

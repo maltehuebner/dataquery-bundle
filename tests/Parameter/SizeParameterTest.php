@@ -5,7 +5,9 @@ namespace MalteHuebner\DataQueryBundle\Tests\Parameter;
 use MalteHuebner\DataQueryBundle\Parameter\AbstractParameter;
 use MalteHuebner\DataQueryBundle\Parameter\ParameterInterface;
 use MalteHuebner\DataQueryBundle\Parameter\SizeParameter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Validator\Validation;
 
 class SizeParameterTest extends TestCase
 {
@@ -49,5 +51,31 @@ class SizeParameterTest extends TestCase
         $result = $parameter->addToElasticQuery($elasticQuery);
 
         $this->assertInstanceOf(\Elastica\Query::class, $result);
+    }
+
+    #[DataProvider('sizeProvider')]
+    public function testSizeIsValidatedAgainstTheMaximum(int $size, ?int $maxSize, bool $valid): void
+    {
+        $parameter = (new SizeParameter())->setSize($size);
+
+        if (null !== $maxSize) {
+            $parameter->setMaxSize($maxSize);
+        }
+
+        $violations = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator()->validate($parameter);
+
+        $this->assertSame($valid, 0 === count($violations));
+    }
+
+    /** @return iterable<string, array{int, ?int, bool}> */
+    public static function sizeProvider(): iterable
+    {
+        yield 'default maximum' => [10000, null, true];
+        yield 'above the default maximum' => [10001, null, false];
+        yield 'configured maximum' => [500, 500, true];
+        yield 'above the configured maximum' => [501, 500, false];
+        yield 'configured above the default' => [20000, 20000, true];
+        yield 'zero' => [0, null, false];
+        yield 'negative' => [-1, null, false];
     }
 }
