@@ -4,6 +4,7 @@ namespace MalteHuebner\DataQueryBundle\Query;
 
 use Doctrine\ORM\QueryBuilder;
 use MalteHuebner\DataQueryBundle\Attribute\QueryAttribute as DataQuery;
+use MalteHuebner\DataQueryBundle\Exception\InvalidParameterValueException;
 use Symfony\Component\Validator\Constraints as Constraints;
 
 #[DataQuery\RequiredEntityProperty(propertyName: 'dateTime', propertyType: 'DateTime')]
@@ -16,6 +17,8 @@ class UntilDateTimeQuery extends AbstractDateTimeQuery implements OrmQueryInterf
     #[DataQuery\RequiredQueryParameter(parameterName: 'untilDateTime')]
     public function setUntilDateTime(int $untilDateTime): UntilDateTimeQuery
     {
+        InvalidParameterValueException::assertRange('untilDateTime', $untilDateTime, self::MAX_TIMESTAMP, self::MIN_TIMESTAMP);
+
         $this->untilDateTime = $untilDateTime;
 
         return $this;

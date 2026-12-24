@@ -4,6 +4,7 @@ namespace MalteHuebner\DataQueryBundle\Query;
 
 use Doctrine\ORM\QueryBuilder;
 use MalteHuebner\DataQueryBundle\Attribute\QueryAttribute as DataQuery;
+use MalteHuebner\DataQueryBundle\Exception\InvalidParameterValueException;
 use Symfony\Component\Validator\Constraints as Constraints;
 
 #[DataQuery\RequiredEntityProperty(propertyName: 'dateTime', propertyType: 'DateTime')]
@@ -16,6 +17,8 @@ class FromDateTimeQuery extends AbstractDateTimeQuery implements OrmQueryInterfa
     #[DataQuery\RequiredQueryParameter(parameterName: 'fromDateTime')]
     public function setFromDateTime(int $fromDateTime): FromDateTimeQuery
     {
+        InvalidParameterValueException::assertRange('fromDateTime', $fromDateTime, self::MAX_TIMESTAMP, self::MIN_TIMESTAMP);
+
         $this->fromDateTime = $fromDateTime;
 
         return $this;

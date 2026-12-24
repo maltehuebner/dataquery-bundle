@@ -4,12 +4,16 @@ namespace MalteHuebner\DataQueryBundle\Query;
 
 use Doctrine\ORM\QueryBuilder;
 use MalteHuebner\DataQueryBundle\Attribute\QueryAttribute as DataQuery;
+use MalteHuebner\DataQueryBundle\Exception\InvalidParameterValueException;
 use App\Criticalmass\Util\DateTimeUtil;
 use Symfony\Component\Validator\Constraints as Constraints;
 
 #[DataQuery\RequiredEntityProperty(propertyName: 'dateTime', propertyType: 'DateTime')]
 class YearQuery extends AbstractDateTimeQuery implements ElasticQueryInterface, OrmQueryInterface
 {
+    /** Darüber liest PHP die Jahreszahl als anderes Datum oder gar nicht. */
+    public const int MAX_YEAR = 9999;
+
     #[Constraints\NotNull]
     #[Constraints\Type('int')]
     #[Constraints\GreaterThanOrEqual(1990)]
@@ -18,6 +22,8 @@ class YearQuery extends AbstractDateTimeQuery implements ElasticQueryInterface, 
     #[DataQuery\RequiredQueryParameter(parameterName: 'year')]
     public function setYear(int $year): YearQuery
     {
+        InvalidParameterValueException::assertRange('year', $year, self::MAX_YEAR);
+
         $this->year = $year;
 
         return $this;
